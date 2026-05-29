@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Master - IPA & Grammar</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0ea5e9">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('sw.js');
+        });
+      }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+       .gradient-bg { background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%); }
+       .card-shadow { box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+       .tab-active { background: white; color: #0ea5e9; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="module">
+        import React, { useState, useEffect } from 'https://esm.sh/react@18.2.0';
+        import ReactDOM from 'https://esm.sh/react-dom@18.2.0/client';
+        import { Mic, MicOff, Volume2, BookOpen, MessageSquare, Brain, Zap, CheckCircle, XCircle, RotateCcw, Play, Pause } from 'https://esm.sh/lucide-react@0.263.1';
+
+        const IPA_DATA = {
+            vowels: [
+                { symbol: '/iː/', example: 'see', word: 'sheep', vietnamese: 'i dài' },
+                { symbol: '/ɪ/', example: 'sit', word: 'ship', vietnamese: 'i ngắn' },
+                { symbol: '/e/', example: 'bed', word: 'bed', vietnamese: 'e' },
+                { symbol: '/æ/', example: 'cat', word: 'cat', vietnamese: 'a bẹt' },
+                { symbol: '/ɑː/', example: 'car', word: 'car', vietnamese: 'a dài' },
+                { symbol: '/ɒ/', example: 'hot', word: 'hot', vietnamese: 'o ngắn' },
+                { symbol: '/ɔː/', example: 'saw', word: 'saw', vietnamese: 'o dài' },
+                { symbol: '/ʊ/', example: 'put', word: 'book', vietnamese: 'u ngắn' },
+                { symbol: '/uː/', example: 'too', word: 'moon', vietnamese: 'u dài' },
+                { symbol: '/ʌ/', example: 'cup', word: 'cup', vietnamese: 'ơ ngắn' },
+                { symbol: '/ɜː/', example: 'bird', word: 'bird', vietnamese: 'ơ dài' },
+                { symbol: '/ə/', example: 'about', word: 'about', vietnamese: 'ơ nhẹ' }
+            ],
+            consonants: [
+                { symbol: '/p/', example: 'pen', word: 'pen', vietnamese: 'p' },
+                { symbol: '/b/', example: 'bad', word: 'bad', vietnamese: 'b' },
+                { symbol: '/t/', example: 'tea', word: 'tea', vietnamese: 't' },
+                { symbol: '/d/', example: 'dog', word: 'dog', vietnamese: 'd' },
+                { symbol: '/k/', example: 'cat', word: 'cat', vietnamese: 'c/k' },
+                { symbol: '/g/', example: 'go', word: 'go', vietnamese: 'g' },
+                { symbol: '/f/', example: 'fish', word: 'fish', vietnamese: 'ph' },
+                { symbol: '/v/', example: 'van', word: 'van', vietnamese: 'v' },
+                { symbol: '/θ/', example: 'think', word: 'think', vietnamese: 'th không rung' },
+                { symbol: '/ð/', example: 'this', word: 'this', vietnamese: 'th rung' },
+                { symbol: '/s/', example: 'see', word: 'see', vietnamese: 'x' },
+                { symbol: '/z/', example: 'zoo', word: 'zoo', vietnamese: 'd/gi' },
+                { symbol: '/ʃ/', example: 'ship', word: 'ship', vietnamese: 's' },
+                { symbol: '/ʒ/', example: 'vision', word: 'vision', vietnamese: 'gi' },
+                { symbol: '/h/', example: 'hat', word: 'hat', vietnamese: 'h' },
+                { symbol: '/m/', example: 'man', word: 'man', vietnamese: 'm' },
+                { symbol: '/n/', example: 'no', word: 'no', vietnamese: 'n' },
+                { symbol: '/ŋ/', example: 'sing', word: 'sing', vietnamese: 'ng' },
+                { symbol: '/l/', example: 'leg', word: 'leg', vietnamese: 'l' },
+                { symbol: '/r/', example: 'red', word: 'red', vietnamese: 'r' },
+                { symbol: '/j/', example: 'yes', word: 'yes', vietnamese: 'd/y' },
+                { symbol: '/w/', example: 'wet', word: 'wet', vietnamese: 'qu' }
+            ]
+        };
+
+        const GRAMMAR_DATA = [
+            { title: 'Thì Hiện Tại Đơn', rule: 'S + V(s/es)', example: 'She works every day.', tip: 'Diễn tả thói quen, sự thật' },
+            { title: 'Thì Hiện Tại Tiếp Diễn', rule: 'S + am/is/are + V-ing', example: 'I am studying now.', tip: 'Đang xảy ra tại thời điểm nói' },
+            { title: 'Thì Quá Khứ Đơn', rule: 'S + V2/V-ed', example: 'He went to school yesterday.', tip: 'Đã xảy ra và kết thúc trong quá khứ' },
+            { title: 'Thì Tương Lai Đơn', rule: 'S + will + V', example: 'We will travel tomorrow.', tip: 'Quyết định ngay lúc nói, dự đoán' },
+            { title: 'Câu Điều Kiện Loại 1', rule: 'If + S + V(s/es), S + will + V', example: 'If it rains, I will stay home.', tip: 'Có thể xảy ra trong tương lai' },
+            { title: 'Câu Bị Động', rule: 'S + be + V3/V-ed', example: 'The book was written by him.', tip: 'Nhấn mạnh hành động hơn chủ thể' }
+        ];
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('ipa');
+            const [selectedSound, setSelectedSound] = useState(null);
+            const [isListening, setIsListening] = useState(false);
+            const [transcript, setTranscript] = useState('');
+            const [feedback, setFeedback] = useState('');
+            const [score, setScore] = useState(0);
+
+            const speak = (text) => {
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.8;
+                    speechSynthesis.speak(utterance);
+                }
+            };
+
+            const startListening = () => {
+                if ('webkitSpeechRecognition' in window) {
+                    const recognition = new webkitSpeechRecognition();
+                    recognition.lang = 'en-US';
+                    recognition.continuous = false;
+                    recognition.interimResults = false;
+
+                    recognition.onstart = () => setIsListening(true);
+                    recognition.onresult = (event) => {
+                        const result = event.results[0][0].transcript.toLowerCase();
+                        setTranscript(result);
+                        checkPronunciation(result);
+                        setIsListening(false);
+                    };
+                    recognition.onerror = () => setIsListening(false);
+                    recognition.start();
+                } else {
+                    alert('Trình duyệt không hỗ trợ nhận dạng giọng nói');
+                }
+            };
+
+            const checkPronunciation = (spoken) => {
+                if (!selectedSound) return;
+                const target = selectedSound.word.toLowerCase();
+                const similarity = spoken.includes(target) || target.includes(spoken);
+                if (similarity) {
+                    setFeedback('Tuyệt vời! Phát âm chuẩn 🎉');
+                    setScore(s => s + 10);
+                } else {
+                    setFeedback(`Chưa đúng. Bạn nói: "${spoken}". Thử lại
